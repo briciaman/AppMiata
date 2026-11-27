@@ -1,0 +1,16 @@
+{
+  "name": "Alineado NB1 · setup y simulación",
+  "short_name": "Alineado NB1",
+  "description": "Alineado, setup, optimizador y simulación de grip y drift para el MX-5 NB1 1.8",
+  "lang": "es",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#121416",
+  "theme_color": "#cf1f36",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}
+  ]
+}

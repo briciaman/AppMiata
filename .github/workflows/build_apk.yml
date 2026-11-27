@@ -1,0 +1,37 @@
+name: Compilar APK Flutter
+
+on:
+  push:
+    branches: [ main, master, v2.0 ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar código
+        uses: actions/checkout@v4
+
+      - name: Configurar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Instalar Flutter en la nube
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+
+      - name: Instalar dependencias
+        run: flutter pub get
+
+      - name: Compilar APK
+        run: flutter build apk --release
+
+      - name: Subir APK generado
+        uses: actions/upload-artifact@v4
+        with:
+          name: alineado_nb1-apk-${{ github.ref_name }}
+          path: build/app/outputs/flutter-apk/app-release.apk

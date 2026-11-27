@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#cf1f36">
+<title>Alineado NB1 drift</title>
+
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="band"><div class="wrap">
+<h1>Alineado NB1 1.8: mete tus cotas y mira la rueda</h1>
+<p>Alzado, planta y perfil de un roadster genérico con las medidas del NB1, dibujados con geometría 3D real. Gira la dirección para ver la caída real de cada rueda y su huella en el suelo. Todo en grados.</p>
+</div></header>
+
+<main class="band" style="padding-top:8px"><div class="wrap main">
+<section>
+  <div class="topbar">
+    <div><span class="note" style="display:block">Enfoque del setup</span><div class="seg" id="mode"><button data-m="grip">Pista / Grip</button><button data-m="drift">Drift</button></div></div>
+    <button class="pri simbtn" id="bsim">▶ Simulación</button>
+    <button class="simbtn" id="bopt">⚙ Optimizador</button>
+    <button id="bsheet">Ficha del setup</button>
+  </div>
+  <div class="steer">
+    <svg viewBox="-50 -50 100 100" aria-hidden="true"><g id="sw" class="whl"><circle r="44" fill="none" stroke="currentColor" stroke-width="8"/><path d="M-42 4 L-12 8 L0 28 L12 8 L42 4" fill="none" stroke="currentColor" stroke-width="8" stroke-linejoin="round"/><circle r="10" fill="currentColor"/><rect x="-3" y="-50" width="6" height="12" fill="var(--red)"/></g></svg>
+    <div>
+      <label for="steer" style="font-weight:600">Dirección <span class="note">(flechas del teclado para afinar)</span></label>
+      <input id="steer" type="range" min="-100" max="100" step="1" value="0" aria-label="Dirección, de tope derecha a tope izquierda">
+      <div class="btns"><button data-st="100">Tope izquierda</button><button data-st="0">Recta</button><button data-st="-100">Tope derecha</button></div>
+    </div>
+    <div class="rd" id="strd"></div>
+  </div>
+  <div class="ghostbar"><label><input type="checkbox" id="gon"> Ghost Mode</label><button id="gfix">Fijar estado actual como fantasma</button><span class="note" id="gname"></span></div>
+  <div class="rubbar"><label><input type="checkbox" id="rubon" checked> Detección de roce</label><span class="note">Desactívala si has enrollado o estirado aletas, o recortado pasos de rueda.</span></div>
+  <div class="alerts" id="alerts" aria-live="polite"></div>
+
+  <div class="views">
+    <div class="view"><h3>Alzado <span>visto de frente</span></h3><svg id="vf" viewBox="-1150 -1250 2300 1420"></svg><div class="ovc" data-v="f"></div></div>
+    <div class="view"><h3>Perfil <span>lado izquierdo, morro a la izquierda</span></h3><svg id="vs" viewBox="-1000 -1250 4300 1420"></svg><div class="ovc" data-v="s"></div></div>
+    <div class="view"><h3>Huella delantera <span>zoom</span></h3>
+      <div class="patch">
+        <div class="w"><small>Rueda derecha</small><svg id="pR" viewBox="-200 -250 400 330"></svg><svg id="fR" viewBox="-140 -120 280 240"></svg><div id="tR"></div></div>
+        <div class="w"><small>Rueda izquierda</small><svg id="pL" viewBox="-200 -250 400 330"></svg><svg id="fL" viewBox="-140 -120 280 240"></svg><div id="tL"></div></div>
+      </div>
+      <div class="pleg"><span>Poca carga</span><i></i><span>Sobrecarga</span><span>· verde en el centro: presión uniforme, pisada aprovechada · rojo discontinuo: borde levantado</span></div>
+      <p class="note" style="margin:4px 0 0">Arriba, sección vista de frente con la caída efectiva (estática + giro con avance). Abajo, huella vista desde debajo del suelo, frente hacia arriba.</p>
+    </div>
+    <div class="view"><h3>Planta <span>vista superior, morro a la izquierda</span></h3><svg id="vt" viewBox="-1000 -1150 4300 2300"></svg><div class="ovc" data-v="t"></div>
+      <div class="leg"><span><i></i>Reglaje actual</span><span><i class="c"></i>Fantasma (Ghost Mode)</span><span><i class="r"></i>Ejes de giro y avance</span></div>
+    </div>
+  </div>
+  <div class="diag" id="diag"></div>
+  <div class="res" id="res"></div>
+  <div class="notes" id="notes"></div>
+</section>
+
+<aside>
+  <div class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" data-tab="f">Delante</button>
+    <button role="tab" aria-selected="false" data-tab="r">Detrás</button>
+    <button role="tab" aria-selected="false" data-tab="g">Dirección</button>
+    <button role="tab" aria-selected="false" data-tab="d">Suspensión</button>
+    <button role="tab" aria-selected="false" data-tab="n">Neumáticos</button>
+    <button role="tab" aria-selected="false" data-tab="t">Frenos y LSD</button>
+  </div>
+  <div class="pane" id="pane"></div>
+</aside>
+</div></main>
+
+<section class="band" id="setsec" style="background:var(--panel);border-top:1px solid var(--line)"><div class="wrap">
+<h2>Reglajes guardados y comparación</h2>
+<div class="sets">
+  <div>
+    <div class="save"><input id="sname" placeholder="Nombre, por ejemplo Drift Jarama" aria-label="Nombre del reglaje"><button class="pri" id="bsave">Guardar actual</button></div>
+    <ul class="list" id="list"></ul>
+    <details><summary>Copiar o pegar reglajes</summary>
+      <p class="note">Los reglajes se guardan solo en este navegador. Para pasarlos a otro dispositivo, cópialos aquí y pégalos allí.</p>
+      <button id="bcopy">Copiar todos</button> <span class="note" id="cmsg"></span>
+      <textarea id="imp" aria-label="Pega aquí los reglajes copiados"></textarea>
+      <button id="bimp">Importar lo pegado</button>
+    </details>
+  </div>
+  <div>
+    <label for="cmp" style="font-weight:600">Fantasma para comparar (Ghost Mode)</label>
+    <div class="save"><select id="cmp"></select></div>
+    <div class="scroll"><table id="ctab"></table></div>
+  </div>
+</div>
+</div></section>
+
+<footer class="band"><div class="wrap">
+Datos de serie: avance 4,4° ±0,75°, caída delantera +0,4° ±0,75°, trasera −0,7° ±0,5°, inclinación del pivote 11,3°, giro máximo 37,3° interior y 32,5° exterior (manual de taller y miata.net). Batalla 2265 mm, vía delantera 1410 mm, llanta 15x6 ET40 con 195/50R15 (auto-data). Son aproximados: vía trasera 1430 mm, posición del labio de aleta, Ackermann de serie y el modelo de huella, que es simplificado y sirve para comparar, no para medir. Las cotas que metes se toman como medidas a la altura que indicas. Coche dibujado genérico, sin marcas.
+</div></footer>
+
+<nav class="mnav" aria-label="Secciones"><button data-go="views">Vistas</button><button data-go="aside">Ajustes</button><button data-go="diag">Datos</button><button data-go="setsec">Setups</button><button data-go="bopt">⚙ Opt.</button><button data-go="bsim" class="pri">▶ Sim</button></nav>
+<div id="sim" role="dialog" aria-modal="true" aria-label="Simulación en curva">
+  <div class="simhead">
+    <h2>Simulación</h2>
+    <div class="sess"><button id="splay" class="pri">Pausa</button><button id="sreset">Reiniciar</button><button id="sclose">Cerrar</button></div>
+    <details class="sopts" id="sopts" open><summary>Ajustes de la prueba</summary><div class="soptsb">
+    <label>Escenario <select id="sc"><option value="grip">Curva de grip</option><option value="drift">Curva de drift</option></select></label>
+    <label>Setup <select id="ssetup"></select></label>
+    <div class="seg" id="sspd" aria-label="Velocidad de reproducción"><button data-x="0.5">0,5x</button><button data-x="1">1x</button><button data-x="2">2x</button></div>
+    <label><input type="checkbox" id="sman"> Velocidad manual</label><label class="sl">Velocidad de entrada <input type="range" id="skmh" min="20" max="140" step="1"><b id="skmhv"></b></label>
+    <label class="sl" id="sbetaw">Ángulo buscado <input type="range" id="sbeta" min="10" max="70" step="1"><b id="sbetav"></b></label>
+    <button id="sshot">Capturar imagen</button><button id="sclip">Grabar clip 6 s</button>
+    </div></details>
+  </div>
+  <details class="sopts" id="stzd" open><summary>Trazado y pista</summary>
+  <div class="simtz"><b>Trazado</b>
+    <label>Tipo <select id="stz"><option value="std">Curva estándar</option><option value="var">Curva de grados variables</option><option value="ese">Ese: izquierda + derecha</option><option value="custom">Crear pista</option></select></label>
+    <label class="sl" id="sdegw">Grados <input type="range" id="sdeg" min="30" max="180" step="5"><b id="sdegv"></b></label>
+    <label class="sl" id="sr1w"><span id="sr1l">Radio</span> <input type="range" id="sr1" min="12" max="80" step="1"><b id="sr1v"></b></label>
+    <label class="sl" id="sr2w">Radio 2ª (dcha.) <input type="range" id="sr2" min="12" max="80" step="1"><b id="sr2v"></b></label>
+    <label class="sl" id="slinkw">Recta entre curvas <input type="range" id="slink" min="0" max="40" step="1"><b id="slinkv"></b></label>
+  </div>
+  <div id="tked" hidden></div>
+  </details>
+  <div class="simbody"><div><canvas id="cv" aria-label="Vista de la simulación desde arriba"></canvas><div id="srep" aria-live="polite"></div><p class="note" id="snote"></p></div><canvas id="cv2" aria-label="Apoyos, temperaturas y dirección en tiempo real"></canvas></div>
+</div>
+<dialog id="optd" aria-label="Asistente de Setup"><div id="optc"></div><div class="save"><button id="optx">Cerrar</button></div></dialog>
+<dialog id="dlg"><div id="dlgc"></div><div class="save"><button id="dlgx">Cerrar</button></div></dialog>
+<script src="js/ui-main.js"></script>
+<script src="js/physics.js"></script>
+<script src="js/results.js"></script>
+<script src="js/simulation.js"></script>
+<script src="js/sim-render.js"></script>
+<script src="js/sim-ui.js"></script>
+<script src="js/optimizer.js"></script>
+<script src="js/optimizer-ui.js"></script>
+<script src="js/pwa.js"></script>
+</body>
+</html>
