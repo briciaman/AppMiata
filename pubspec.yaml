@@ -47,6 +47,19 @@ dev_dependencies:
   # package. See that file for information about deactivating specific lint
   # rules and activating additional ones.
   flutter_lints: ^6.0.0
+  flutter_launcher_icons: ^0.14.3
+  flutter_native_splash: ^2.4.4
+
+flutter_launcher_icons:
+  android: true
+  image_path: "assets/images/miata.png"
+
+flutter_native_splash:
+  color: "#FFFFFF"
+  image: "assets/images/miata.png"
+  android_12:
+    color: "#FFFFFF"
+    image: "assets/images/miata.png"
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
@@ -58,6 +71,7 @@ flutter:
     - assets/web/js/
     - assets/web/fonts/
     - assets/web/icons/
+    - assets/images/miata.png
 
   # The following line ensures that the Material Icons font is
   # included with your application, so that you can use the icons in
